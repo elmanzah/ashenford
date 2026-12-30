@@ -61,13 +61,34 @@
     });
   }
 
-  // Work-with-us page (careers.html): language switch and the Microsoft Forms questionnaire.
+  // Work-with-us pages: each page names its own Microsoft Form in the iframe's data-form attribute
+  // (Microsoft Forms > Collect responses > Copy link). careers.html has no data-form and keeps the crew form,
+  // so the Facebook, Craigslist and Messenger ads keep working. An empty data-form shows the email fallback.
   var frame = document.getElementById('formFrame');
   if (frame) {
-    // Share link from Microsoft Forms (Collect responses > Copy link)
-    var FORM_URL = 'https://forms.cloud.microsoft/r/aYxyQHbQHU';
-    frame.src = FORM_URL + (FORM_URL.indexOf('?') > -1 ? '&' : '?') + 'embed=true';
-    document.getElementById('formLink').href = FORM_URL;
+    var CREW_FORM = 'https://forms.cloud.microsoft/r/aYxyQHbQHU';
+    var FORM_URL = frame.hasAttribute('data-form') ? frame.getAttribute('data-form').trim() : CREW_FORM;
+    var link = document.getElementById('formLink');
+    if (FORM_URL) {
+      frame.src = FORM_URL + (FORM_URL.indexOf('?') > -1 ? '&' : '?') + 'embed=true';
+      if (link) link.href = FORM_URL;
+    } else {
+      var box = frame.parentNode;
+      var role = frame.getAttribute('data-role') || 'this role';
+      var mail = 'info' + '@' + 'ashenfordinternational.com';
+      box.className = 'aside-box';
+      box.innerHTML = '';
+      var msg = document.createElement('p');
+      msg.appendChild(document.createTextNode('The online application opens soon. Until then, email your resume to '));
+      var a = document.createElement('a');
+      a.className = 'text-link';
+      a.href = 'mailto:' + mail + '?subject=' + encodeURIComponent('Application: ' + role);
+      a.textContent = mail;
+      msg.appendChild(a);
+      msg.appendChild(document.createTextNode(' with "' + role + '" in the subject line.'));
+      box.appendChild(msg);
+      if (link && link.parentNode) link.parentNode.style.display = 'none';
+    }
 
     var setLang = function (l) {
       document.body.dataset.lang = l;
